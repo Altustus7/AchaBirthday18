@@ -142,13 +142,27 @@ $("#giftBox").addEventListener("click",openGift);
 $("#giftBox").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGift()}});
 function openGift(){if(giftOpened)return;giftOpened=true;$("#giftBox").classList.add("open");$("#giftHint").textContent="A gift from the heart ♡";setTimeout(()=>{$("#finalNote").hidden=false;confetti()},700)}
 $("#restartBtn").addEventListener("click",()=>{giftOpened=false;candlesBlown=false;unlocked=false;$("#envelope").classList.remove("open");$("#diaryLock").hidden=false;$("#diaryLetter").hidden=true;$("#password").value="";$("#cakeWrap").classList.remove("blown");$("#cakeMessage").textContent="One little wish, just for you.";$("#blowBtn").textContent="Blow the candles ✨";$("#cakeNext").hidden=true;$("#giftBox").classList.remove("open");$("#finalNote").hidden=true;go("opening")});
-let audioOn=false;
-$("#musicBtn").addEventListener("click",async()=>{
-  const audio=$("#bgMusic");
-  if(!audio){$("#musicBtn").textContent="♫ Add music in CONFIG";return}
-  try{if(!audioOn){await audio.play();audioOn=true;$("#musicBtn").textContent="♫ Pause music"}else{audio.pause();audioOn=false;$("#musicBtn").textContent="♫ Play music"}}catch(e){$("#musicBtn").textContent="♫ Tap to play"}
-});
 init();
+
+const music = $("#bgMusic");
+const musicBtn = $("#musicBtn");
+
+if (music) {
+  music.preload = "auto";
+  music.onplay = () => musicBtn.textContent = "♫ Pause music";
+  music.onpause = () => musicBtn.textContent = "♫ Play music";
+
+  const playMusic = () => music.play().catch(() => {});
+  playMusic(); // coba langsung
+
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#musicBtn")) playMusic();
+  }, { once: true });
+
+  musicBtn.addEventListener("click", () => {
+    music.paused ? playMusic() : music.pause();
+  });
+}
 </script>
 </body>
 </html>
